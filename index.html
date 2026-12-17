@@ -19,7 +19,7 @@ main{padding:0 10px 10px}.layout{grid-template-columns:1fr;grid-template-rows:mi
 @media (pointer:coarse){button{touch-action:manipulation}#time,#slope,#turn,#demoRange,#fore,#fold{min-height:30px}select{font-size:16px}}
 </style>
 <main><header><h1><svg width="37" height="31" viewBox="0 0 37 31"><path d="M1 30L15 1H24L10 30Z"/><path fill="#9aceff" d="M13 30L27 1H36L22 30Z"/></svg>SkiLab</h1><span class="en">CSIA　/　SKI STUDIES</span><nav id="modes"><button>犁式</button><button>小弯</button><button>中弯</button><button>大弯</button></nav><div class="utils"><button id="lang">EN</button><button id="help">?</button></div></header>
-<div class="hill"><span id="incline"></span><nav id="presets"><button>蓝道</button><button>红道</button><button>黑道</button></nav><input type="range" min="3" max="40" value="18" id="slope" aria-label="坡度，单位度"><b id="readGrade"></b><span id="slopeHint"></span><nav id="style"><button>自动</button><button>轨道弯</button><button>搓雪弯</button></nav><nav id="wedge" hidden><button>直滑</button><button>减速</button><button>连续转弯</button></nav></div><div class="layout"><section><div class="bar"><nav id="angles"><button>后视</button><button>侧视</button><button>正视</button><button>俯视</button></nav><button id="wide">雪痕全景</button><button id="lock">锁定骨盆</button><nav id="layers"><button>身体</button><button>雪服</button><button>肌肉</button><button>骨骼</button></nav><select hidden id="layer" aria-label="人体图层"><option>雪服</option><option>骨骼</option><option>身体</option><option>肌肉</option></select></div>
+<div class="hill"><span id="incline"></span><nav id="presets"><button>蓝道</button><button>红道</button><button>黑道</button></nav><input type="range" min="3" max="40" value="18" id="slope" aria-label="坡度，单位度"><b id="readGrade"></b><span id="slopeHint"></span><nav id="style"><button>自动</button><button>卡宾-轨道弯</button><button>搓雪弯</button></nav><nav id="wedge" hidden><button>直滑</button><button>减速</button><button>连续转弯</button></nav></div><div class="layout"><section><div class="bar"><nav id="angles"><button>后视</button><button>侧视</button><button>正视</button><button>俯视</button></nav><button id="wide">雪痕全景</button><button id="lock">锁定骨盆</button><nav id="layers"><button>身体</button><button>雪服</button><button>肌肉</button><button>骨骼</button></nav><select hidden id="layer" aria-label="人体图层"><option>雪服</option><option>骨骼</option><option>身体</option><option>肌肉</option></select></div>
 <div class="scene" id="stage"><canvas id="view" aria-label="可旋转滑雪动作模型"></canvas><canvas id="profile"></canvas><div class="stamp"><small id="index"></small><b id="status"></b><span id="snowType"></span>　<span id="snowStatus"></span></div><div id="zoomBar" role="group" aria-label="视角缩放"><button id="smaller" aria-label="缩小">−</button><button id="ratio" title="恢复原始大小并居中" aria-label="恢复原始大小并居中">100%</button><button id="larger" aria-label="放大">+</button><button id="panTool" title="平移画面，也可按 Shift 拖动">平移</button></div><div class="note" id="note"></div></div>
 <div id="twister" hidden><span id="turnLeft">左转</span><input aria-label="独立演示股骨旋转" type="range" id="turn" min="-65" max="65" step=".1" value="0"><span id="turnRight">右转</span><button id="neutral">中立</button><button id="reset">跟随动作</button></div><div class="play"><button id="go" aria-label="播放或暂停"></button><button id="prev" aria-label="前一帧">◀</button><input id="time" type="range" min="0" max="1999" aria-label="动作进度"><button id="next" aria-label="后一帧">▶</button><select id="speed" aria-label="速度"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></div><div class="tabs" id="steps"><button></button><button></button><button></button><button></button></div></section>
 <aside><div class="cap"><small id="headlabel">观察重点</small><span class="en" id="skill"></span></div><nav id="focus"><button>重心与轨迹</button><button>髋部移动</button><button>关节屈伸</button><button>肌肉动作</button><button>旋转与立刃</button><button>雪痕与控速</button><button>脚下压力</button><button>内倾与反弓</button></nav>
@@ -278,7 +278,7 @@ set('readGrade',slope+'° · '+pct+'%')
 $('slope').value=slope;active('presets',grades.indexOf(slope));active('style',tech)
 $('style').hidden=!mode;set('wide',wide?'返回近景':'雪痕全景')
 $('wide').disabled=locked
-set('snowType',mode?(slide()===0?'轨道弯':slide()<.65?'混合转弯':'搓雪弯'):'犁式')
+set('snowType',mode?(slide()===0?'卡宾-轨道弯':slide()<.65?'混合转弯':'搓雪弯'):'犁式')
 set('slopeHint',!mode&&slope>14?'陡坡仅作对照 · 初学请用缓坡':slope>=22?'较陡 · 弯尾更横向':slope>=15?'中坡 · 连续圆弧':'缓坡 · 平顺换向')
 set('snowStatus',!mode?'双板刮痕':slide()===0?'两条窄槽':slide()>.65?'宽带刮痕':'窄槽与擦痕')
 }
@@ -312,36 +312,51 @@ let u=time-2*Math.floor(time/2),k=straight()?0:S(pi*u),{heading,slip,angle}=stee
 let brake=straight()&&wedge===1?S(pi*clamp((u-.18)/1.69))**2:0
 let spread=mode?0:wedge===2?.195:.113+.145*brake,half=mode?.164:.103+.84*spread,dir=angle-s*spread,offset=half*s,lead=(mode?.053:.015)*s*k
 let X=pos[0]-now[0]+offset*C(angle)+lead*S(angle),Z=pos[1]-now[1]-offset*S(angle)+lead*C(angle)
-let drift=S(dir-heading),width=.017+.81*Math.abs(drift),off=-.05*drift+(slide()===0?.04*Math.tanh(12*k)*C(rad(peakEdge[mode])*Math.abs(k)**(1-.22*steep())):0)
-return [X+off*C(heading),Z-off*S(heading),heading,width,drift,dir]
+let e=Math.sign(k)*Math.abs(k)**(1+.45*slide()-.22*steep())*(mode?rad(peakEdge[mode]):.102)-(mode?0:s*(.13+.14*brake+(wedge===2?.04:0)))
+return {X,Z,dir,edge:Math.tanh(15*e)*C(e),sin:S(dir),cos:C(dir)}
 }
 function traces(g,P,scale,now,duration,map=false){
-let count=Math.max(fast?19:38,Math.ceil(duration*(fast?38:80))),step=duration/count
+const carve=slide()===0,small=wide||map||fast
+let count=Math.ceil(duration*(fast?46:96)),step=duration/count
+g.save();g.lineJoin='round';g.lineCap='round'
 for(let s of [-1,1]){
-let points=[]
-for(let j=0;j<=count;j++)points.push(historyAt(t-j*step,s,now))
-function pt(v,r){let q=r*v[3];return P([v[0]+q*C(v[2]),0,v[1]-q*S(v[2])])}
-function stroke(r,color,width){
-g.beginPath();for(let i=0;i<points.length;i++){let p=pt(points[i],r);if(i)g.lineTo(...p.slice(0,2));else g.moveTo(...p.slice(0,2))}g.strokeStyle=color;g.lineWidth=width;g.stroke()
+const rows=[],zs=carve?[0]:small?[.73,.32,0,-.38,-.75]:[.73,.63,.49,.35,.21,.08,-.06,-.2,-.34,-.48,-.62,-.75]
+for(let j=0;j<=count;j++){
+ let v=historyAt(t-j*step,s,now)
+ rows.push(zs.map(z=>{
+ // Project the engaged edge only over running length, excluding the lifted shovel.
+ let x=v.edge*(.039+(z>0?.031:.021)*z*z)
+ return P([v.X+x*v.cos+z*v.sin,0,v.Z-x*v.sin+z*v.cos])
+ }))
 }
-function ribbon(lo,hi,color){
-g.beginPath();points.forEach((v,i)=>{let q=pt(v,lo);g[i?'lineTo':'moveTo'](q[0],q[1])})
-for(let i=points.length-1;i>=0;i--){let q=pt(points[i],hi);g.lineTo(q[0],q[1])}g.closePath();g.fillStyle=color;g.fill()
+function strand(i,color,width){
+ g.beginPath();for(let j=0;j<rows.length;j++){let p=rows[j][i];if(j)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1])}
+ g.strokeStyle=color;g.lineWidth=width;g.stroke()
 }
-let fine=Math.max(wide||map?.82:.56,scale*.004)
-if(slide()===0){
-stroke(0,map?'#435766':'#6d879b8c',Math.max(1.65,scale*.029));stroke(.55,'#ffffff',Math.max(.7,scale*.012));stroke(-.12,'#40586ed9',Math.max(1.06,scale*.009))
-}else{
-ribbon(-1,1,map||wide?'#63829dc7':'#7594aca6');ribbon(-.85,.78,wide||map?'#f9fcff39':'#f9fcff68')
-stroke(-.96,'#5e7d958c',fine*1.35);stroke(.96,'#ffffffea',fine*1.7)
-for(let j=0;j<points.length;j++){
-let v=points[j];if(v[3]<.04)continue
-let a=pt(v,-.84),b=pt(v,.84),jitter=S((v[0]+now[0])*120+(v[1]+now[1])*60)
-line(g,a,b,jitter>0?'#ffffff88':'#718da24c',fine*(.7+.3*jitter))
+if(carve){
+ strand(0,'#60829eca',Math.max(1.7,scale*.023));strand(0,'#effaff',Math.max(.7,scale*.009));continue
 }
-if(!map&&!wide&&!fast)for(let f of [-.65,-.42,-.19,.12,.43,.69])stroke(f,'#edf6ffbb',fine*.6)
+// Union of swept edge segments. Consistent winding prevents holes on reversal.
+function sweep(start,end,color){
+ g.beginPath()
+ for(let j=1;j<rows.length;j++){
+ let a=rows[j-1],b=rows[j]
+ for(let i=start;i<end;i++){
+ let u=a[i],v=a[i+1],w=b[i+1],q=b[i]
+ let cw=(w[0]-u[0])*(q[1]-v[1])>(w[1]-u[1])*(q[0]-v[0])
+ if(!cw)[q,v]=[v,q]
+ g.moveTo(u[0],u[1]);g.lineTo(v[0],v[1]);g.lineTo(w[0],w[1]);g.lineTo(q[0],q[1]);g.closePath()
+ }}
+ g.fillStyle=color;g.fill()
 }
+let end=zs.length-1
+sweep(0,end,map||wide?'#557896ac':'#7394af80')
+sweep(1,end-1,'#f3faff45')
+if(!small)for(let i=1;i<end;i++)strand(i,i%3?'#ffffff66':'#50718e35',Math.max(.48,scale*.003))
+strand(0,'#54779794',Math.max(.82,scale*.005))
+strand(end,'#ffffffed',Math.max(1,scale*.011))
 }
+g.restore()
 }
 function snowGround(g,w,h,P,scale,o){
 prepareCourse()
@@ -680,7 +695,7 @@ let rotary=[flat?['两腿向内转','从髋部带动大腿内旋。观察板尖�
 snowControls(o)
 let lesson=!mode?[flat?(wedge?'板尾越开，擦痕越宽':'看两侧对称的擦痕'):'两条板各留一道擦痕',slope>14?'请把犁式练习放在缓坡。这里仅对比坡度。':'看板尾向外扫出的带状雪痕。']:slide()===0?['板尾沿着板头走',slope>=22?'坡度增大，弯尾更横向。走刃保速明显，留意线路与空间。':'看两条清晰窄槽。换刃以后，弧线平顺转向另一侧。']:slide()<.65?['窄槽之间有擦痕','板头转得比滑行方向更快，板尾扫过一小片雪面。']:['板尾扫出宽带',slope>=22?'入弯更主动地转腿，弯尾多向坡侧走。看擦痕在哪一段变宽。':'看板尾横向扫过的雪面。换刃时擦痕变窄，转向时重新展开。']
 let pair=[cm,hp,joints[part],muscles[part],rotary,lesson,cm,hp][focus]
-if(focus===5&&!mode)coach='先观察直滑时两条擦痕的宽度，再切到减速，观察板尾打开的过程。连续转弯时比较两侧的擦痕。';if(focus===5&&mode)coach='同一弯形先选轨道弯，再选搓雪弯。比较双板朝向与实际滑行方向，以及板尾扫过的宽度。坡度增大时，本例增加跨坡行程和换刃屈曲，搓雪时还会增加初始转向角。犁式直滑和减速保持直线。'
+if(focus===5&&!mode)coach='先观察直滑时两条擦痕的宽度，再切到减速，观察板尾打开的过程。连续转弯时比较两侧的擦痕。';if(focus===5&&mode)coach='同一弯形先选卡宾-轨道弯，再选搓雪弯。比较双板朝向与实际滑行方向，以及板尾扫过的宽度。坡度增大时，本例增加跨坡行程和换刃屈曲，搓雪时还会增加初始转向角。犁式直滑和减速保持直线。'
 
 if(focus===4)coach='70° 大弯用于极限立刃演示。三个峰值均为本课自定义参数。暂停在收弯换弯形，看胸口与板头朝向差。再停到弯中，比较雪板与雪面的夹角。'
 if(locked){pair=flat?['两腿同时内旋','看两个蓝色指针向中间靠拢，让板尾向外分开。']:['看股骨在髋里转','骨盆保持不动。对照灰色中线，看两腿的蓝色指针扫向哪边。'];coach='从滑雪者后上方观察。蓝点为股骨头中心，纵线和膝端短横线随股骨移动。两腿向右转时，左腿内旋、右腿外旋。近景单独演示旋转，实际滑行中骨盆仍会移动。'}
@@ -765,7 +780,7 @@ function surface(g,w,h,P,scale){
 raster=fast?previewRaster:fullRaster;const r=fast?Math.min(1,445/h):Math.min(2,Math.max(1,760/h)),W=Math.ceil(w*r),H=Math.ceil(h*r);
 if(!raster||raster.W!==W||raster.H!==H){let el=document.createElement('canvas');el.width=W;el.height=H;let c=el.getContext('2d');raster={el,c,W,H,img:c.createImageData(W,H),depth:new Float32Array(W*H),tags:new Uint8Array(W*H)}}
 if(fast)previewRaster=raster;else fullRaster=raster;let {el,c,img,depth}=raster,pix=img.data;let tags=raster.tags;tags.fill(0);depth.fill(-999);pix.fill(0)
-let colors=[[35,41,51],[217,223,227],[119,186,244],[147,156,169],[238,242,245],[67,79,91],[39,117,185],[17,21,26],[191,199,208],[201,214,224],[73,151,226],[178,65,58],[201,80,68],[75,165,235],[235,216,185],[120,198,255]]
+let colors=[[35,41,51],[217,223,227],[119,186,244],[147,156,169],[238,242,245],[67,79,91],[39,117,185],[17,21,26],[191,199,208],[201,214,224],[73,151,226],[178,65,58],[201,80,68],[75,165,235],[235,216,185],[120,198,255],[136,161,182],[248,252,255],[93,119,143]]
 let po=P([0,0,0]),normal=q=>{let b=P(q);return [(b[0]-po[0])/scale,(po[1]-b[1])/scale,b[2]-po[2]]},ex=normal(right),ey=normal(up),ez=normal(forward)
 function tri(a,b,c,col){
 let x=a[0],y=a[1],u=b[0]-x,v=b[1]-y,m=c[0]-x,n=c[1]-y,D=u*n-v*m;if(Math.abs(D)<.001)return
@@ -869,14 +884,17 @@ function helmet(o,m){
 function figure(o,mesh,layer){
 let {lathe,loft,oval,stick}=mesh,{a,H,T,N,legs,hy,body}=o,X=R(1,0,0,body),Z=R(0,0,1,body),ch=(x,u,z)=>loc(mix(H,T,u),x,0,z,body),head=(x,y,z)=>loc(N,x,y,z,body),clothes=layer===0,anatomy=layer>=2,light=focus===3?part:0
 if(clothes||anatomy){
-let tr=clothes?[[0,.163,.128,0],[.04,.178,.137,0],[.07,.18,.138,0],[.1,.177,.14,4],[.18,.169,.138,4],[.235,.176,.141,4],[.29,.17,.131,4],[.43,.166,.126,4],[.59,.18,.133,4],[.695,.196,.146,4],[.72,.199,.15,0],[.86,.213,.148,2],[.883,.216,.147,0],[.97,.222,.132,4],[1.04,.19,.111,4],[1.095,.116,.094,4],[1.12,.04,.05,4]]:
+let tr=clothes?[[0,.163,.128,0],[.04,.178,.137,18],[.075,.18,.138,16],[.14,.176,.14,16],[.22,.173,.139,16],[.29,.17,.131,16],[.43,.166,.126,16],[.59,.18,.133,16],[.72,.196,.146,16],[.86,.203,.145,16],[.96,.204,.132,16],[1.022,.186,.118,16],[1.07,.15,.101,16],[1.105,.098,.087,16],[1.12,.04,.05,16]]:
 [[-.06,.116,.09,3],[.09,.139,.108,3],[.32,.115,.085,3],[.57,.14,.103,3],[.78,.174,.116,3],[.96,.183,.095,3],[1.06,.082,.07,3]]
-if(layer===3)tr=tr.map(([u,x,z])=>[u,x*.82,z*.75,14]);loft(H,T,X,tr,28,clothes?1:0)
+if(layer===3)tr=tr.map(([u,x,z])=>[u,x*.82,z*.75,14]);loft(H,T,X,tr,32,0)
 oval(H,layer===3?.15:.191,.126,layer===3?.089:.132,clothes?0:layer===3?14:3,R(1,0,0,hy))
 if(clothes){
-for(let i=1;i<tr.length;i++){let [u,x,z]=tr[i],[u0,x0,z0]=tr[i-1];stick(ch(0,u0,z0+.001),ch(0,u,z+.001),.004,7)}
-loft(ch(0,1.041,0),ch(0,1.151,0),X,[[0,.127,.097,4],[.7,.1,.085,4],[.91,.094,.08,2],[1,.09,.078,0]],22)
-for(let s of [-1,1])stick(ch(.118*s,.23,.101),ch(.095*s,.47,.108),.005,0)
+let normal=unit(cross(X,sub(T,H)))
+function shell(i,x){let [u,rx,rz]=tr[i];return add(ch(x,u,0),mul(normal,rz*Math.sqrt(1-(x/rx)**2)+.004))}
+for(let i=2;i<tr.length-1;i++)stick(shell(i-1,0),shell(i,0),.0055,17)
+loft(ch(0,1.041,0),ch(0,1.151,0),X,[[0,.121,.1,16],[.7,.1,.09,16],[.94,.094,.084,16],[1,.09,.078,18]],22)
+for(let s of [-1,1])for(let i=4;i<=7;i++)stick(shell(i-1,s*(.115-.007*(i-4))),shell(i,s*(.108-.007*(i-4))),.004,17)
+stick(shell(8,-.091),shell(10,-.082),.004,17)
 }}
 helmet(o,mesh)
 for(let {s,A,B,K,D,E,F,pole,ang,foot} of legs){
@@ -884,7 +902,14 @@ let side=R(1,0,0,ang),ahead=R(0,0,1,ang),th=(u,x,z)=>loc(mix(B,K,u),s*x,0,z,ang)
 if(clothes){
 lathe([[th(-.104,0,0),.09,.097,0],[B,.105,.122,0],[th(.21,0,0),.107,.11,0],[th(.42,0,0),.099,.104,0],[th(.66,0,0),.089,.096,0],[th(.83,0,0),.088,.091,0],[th(.91,0,0),.081,.087,7],[K,.087,.089,0],[calf(.11,0,0),.083,.095,0],[calf(.19,0,0),.086,.092,7],[calf(.27,0,0),.081,.087,0],[calf(.385,0,0),.086,.087,0],[calf(.48,0,0),.082,.084,0],[calf(.555,0,0),.084,.086,0],[calf(.58,0,0),.08,.078,7]],side,ahead,20,1)
 stick(th(.18,.106,0),th(.53,.097,0),.006,2)
-oval(D,.081,.082,.084,4,X);lathe([[arm(-.19,-.023,0),.037,.053,4],[arm(-.09,-.016,0),.071,.08,4],[D,.08,.088,4],[arm(.19,0,0),.082,.085,4],[arm(.24,0,0),.08,.083,7],[arm(.47,0,0),.074,.079,2],[arm(.51,0,0),.073,.078,7],[arm(.78,0,0),.068,.071,4],[arm(.91,0,0),.066,.068,4],[E,.067,.067,4],[mix(E,F,.12),.065,.069,4],[mix(E,F,.21),.064,.066,0],[mix(E,F,.65),.058,.064,0],[mix(E,F,.81),.054,.058,0],[mix(E,F,.84),.052,.056,2],[mix(E,F,.96),.046,.049,7]],X,Z,18,1)
+// A single sleeve from the neck yoke through the shoulder and elbow.
+let sleeve=[[ch(s*.072,1.006,0),.045,.076,16],[ch(s*.124,.995,0),.059,.098,16],
+[loc(D,-s*.026,-.008,0,body),.069,.103,16],[arm(.075,-.01,0),.079,.101,16],
+[arm(.21,0,0),.081,.092,16],[arm(.43,0,0),.075,.081,16],[arm(.71,0,0),.069,.074,16],
+[arm(.88,0,0),.068,.07,16],[E,.069,.069,16],[mix(E,F,.12),.066,.068,16],
+[mix(E,F,.28),.062,.065,16],[mix(E,F,.66),.056,.059,16],[mix(E,F,.82),.052,.055,16],
+[mix(E,F,.85),.051,.054,18],[mix(E,F,.96),.046,.049,7]]
+lathe(sleeve,unit(R(.82,s*.57,0,body)),Z,22,0)
 }else if(anatomy||layer===3){
 if(layer===3){for(let [aa,bb,size] of [[D,E,.041],[E,F,.033],[B,K,.059],[K,A,.042]])loft(aa,bb,side,[[0,size,size,14],[.32,size*1.14,size*1.12,14],[.87,size*.87,size*.9,14],[1,size*.8,size*.81,14]]);oval(K,.052,.054,.056,14,side);oval(E,.037,.039,.037,14,X);oval(D,.051,.056,.055,14,X)}
 else if(anatomy){loft(E,F,X,[[0,.039,.037,3],[.4,.046,.042,3],[1,.029,.029,3]]);loft(D,E,X,[[0,.055,.054,3],[1,.038,.036,3]]);loft(B,K,side,[[0,.089,.092,3],[.32,.077,.081,3],[.8,.058,.065,3],[1,.054,.053,3]]);oval(K,.057,.063,.056,8,side);loft(K,A,side,[[0,.051,.056,3],[.33,.061,.06,3],[1,.033,.036,3]]);oval(D,.061,.068,.064,3,X);oval(E,.037,.041,.038,8,X)}
@@ -1239,7 +1264,7 @@ function profileDraw(o){
 }
 const dictionary={}
 function pairs(zh,en){let terms=en.split('|');zh.split('|').forEach((q,i)=>dictionary[q]=terms[i])}
-pairs('犁式|小弯|中弯|大弯|蓝道|红道|黑道|自动|轨道弯|搓雪弯|混合转弯|直滑|减速|连续转弯|转弯|后视|侧视|正视|俯视|雪痕全景|锁定骨盆|返回全身|返回近景|身体|雪服|肌肉|骨骼|平移','Wedge|Short|Medium|Long|Blue|Red|Black|Auto|Carve|Skid|Steered|Glide|Brake|Link turns|Turn|Rear|Side|Front|Top|Tracks|Hip lock|Full body|Close up|Body|Suit|Muscle|Bones|Pan')
+pairs('犁式|小弯|中弯|大弯|蓝道|红道|黑道|自动|卡宾-轨道弯|搓雪弯|混合转弯|直滑|减速|连续转弯|转弯|后视|侧视|正视|俯视|雪痕全景|锁定骨盆|返回全身|返回近景|身体|雪服|肌肉|骨骼|平移','Wedge|Short|Medium|Long|Blue|Red|Black|Auto|Carve|Skid|Steered|Glide|Brake|Link turns|Turn|Rear|Side|Front|Top|Tracks|Hip lock|Full body|Close up|Body|Suit|Muscle|Bones|Pan')
 pairs('重心与轨迹|髋部移动|关节屈伸|肌肉动作|旋转与立刃|雪痕与控速|脚下压力|内倾与反弓|原幅度|放大|强化|中立位对照|雪痕|转向角|转弯原理|平行走刃|平行搓雪|跟随双脚|跟随重心|固定雪面|双轨迹|仅重心|仅双脚|关闭|左右承重|足底|受力|左脚|右脚|双脚|前掌|后跟|恢复随弯变化|整体|踝|膝|髋|多内倾|多反弓|定格 45°|叠影|还原|左侧|右侧|教练提示|左转|右转|中立|跟随动作|双腿内旋|跟随中|髋关节近景|观察重点','COM path|Hip travel|Flexion|Muscles|Turn & edge|Ski tracks|Pressure|Angulation|Model|Amplify|Extra|Reference|Tracks|Steering|Turn physics|Carve|Skid|Follow feet|Follow COM|Fixed|Both|COM|Feet|Off|Balance|Soles|Forces|Left|Right|Both|Toe|Heel|Follow motion|All|Ankle|Knee|Hip|Incline|Angulate|Hold 45°|Overlay|Reset|Left|Right|Coach notes|Left|Right|Neutral|Follow|Inward|Live|Hip detail|FOCUS')
 pairs('双板刮痕|两条窄槽|宽带刮痕|窄槽与擦痕|陡坡仅作对照 · 初学请用缓坡|较陡 · 弯尾更横向|中坡 · 连续圆弧|缓坡 · 平顺换向|右板强|左板强|近直|弯曲|↑ 坡下|雪面|左腿|右腿|内旋|外旋|骨盆固定|重力|雪面反力|合力|板轴夹角|板尾|板身弯曲示意|侧向力|左板|右板|重心|骨盆|雪板|差|左|右|髋中心|左外板|右外板|左转 →|右转 →|← 左转|骨盆朝向','Twin smears|Twin grooves|Wide tracks|Light smear|Steep demo only|Steep · finish across|Moderate · round arcs|Gentle · smooth release|Right ski|Left ski|Straight|Bent|↑ Downhill|Snow|Left leg|Right leg|Internal|External|Pelvis fixed|Gravity|Snow force|Net|Angle|Tail|Ski flex|Lateral|Left|Right|COM|Pelvis|Skis|Gap|L|R|Hip center|L outside|R outside|Left →|Right →|← Left|Pelvis')
 pairs('换刃 · 减力放松提示|支撑 · 等长收缩示例|控屈膝 · 离心收缩示例|伸膝 · 向心收缩示例|膝角稳定|屈膝|伸膝|握杖 · 腕位稳定|腕位稳定|保持犁式|髋部随弯移动|髋部中立|髋部内旋位|髋部外旋位|躯干对正|躯干相对右旋|躯干相对左旋|肘角稳定|屈肘|伸肘|持杖 · 肩带稳定|肩带稳定|踝角稳定|踝跖屈方向|踝背屈方向','Release load|Hold · isometric example|Flex · eccentric example|Extend · concentric example|Steady knee|Knee flexion|Knee extension|Quiet wrist|Steady wrist|Hold wedge|Hip follows turn|Neutral hip|Hip rotated in|Hip rotated out|Aligned trunk|Trunk to right|Trunk to left|Steady elbow|Elbow flexion|Elbow extension|Steady shoulders|Shoulder support|Steady ankle|Plantar flexion|Dorsiflexion')
